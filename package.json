@@ -1,0 +1,40 @@
+{
+  "name": "springedge",
+  "version": "2.0.0",
+  "description": "Official SpringEdge SMS and WhatsApp API for Node.js: DLT SMS with sender IDs and templates, WhatsApp templates, media and buttons, delivery status and signed webhooks. TypeScript types, no dependencies.",
+  "license": "MIT",
+  "author": "Spring Edge <contact@springedge.com> (https://www.springedge.com/)",
+  "homepage": "https://github.com/spring-edge/springedge-node#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/spring-edge/springedge-node.git"
+  },
+  "bugs": {
+    "url": "https://github.com/spring-edge/springedge-node/issues",
+    "email": "contact@springedge.com"
+  },
+  "keywords": ["springedge", "sms", "whatsapp", "whatsapp-business-api", "sms-api", "dlt", "india", "otp", "bulk-sms", "typescript"],
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": { "types": "./dist/esm/index.d.ts", "default": "./dist/esm/index.js" },
+      "require": { "types": "./dist/cjs/index.d.ts", "default": "./dist/cjs/index.js" }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
+  "engines": { "node": ">=18" },
+  "sideEffects": false,
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/fix-cjs.mjs",
+    "test": "node --test test/unit.test.mjs test/sms-vectors.test.mjs test/whatsapp-vectors.test.mjs",
+    "test:integration": "node test/integration.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

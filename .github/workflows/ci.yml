@@ -1,0 +1,35 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18', '20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm run build
+      - name: Shared SpringEdge SDK test cases (SMS + WhatsApp) and unit tests
+        run: npm test
+      - name: End-to-end against the mock SpringEdge API (nothing real is sent)
+        run: |
+          node mock-server/server.mjs 8787 &
+          for i in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:8787/v1/__mock/stats && break; sleep 0.5; done
+          MOCK_URL=http://127.0.0.1:8787 npm run test:integration
+      - name: Package contents
+        run: npm pack --dry-run
